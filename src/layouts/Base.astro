@@ -1,0 +1,52 @@
+---
+export interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = 'apps — mikhail angelov',
+  description = 'Приложения, которыми пользуюсь сам: десктоп, Android и веб-сервисы. Открытый код, без телеметрии.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14181a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={Astro.site} />
+    <style is:global>
+      :root {
+        --bg: #14181a;
+        --line: #262d31;
+        --text: #e8ecee;
+        --dim: #94a1a7;
+        --muted: #6f7c82;
+        --accent: #c8b68a;
+        --card: #181d20;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.55 ui-sans-serif, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+      @media (max-width: 640px) { .wrap { padding: 0 20px; } }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
