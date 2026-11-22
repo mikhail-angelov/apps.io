@@ -3,15 +3,22 @@ import Base from '../layouts/Base.astro';
 import AppCard from '../components/AppCard.astro';
 import { apps, platforms } from '../data/catalog';
 import releases from '../data/releases.json';
+import publishedJson from '../data/published.json';
 
 type Platform = keyof typeof platforms;
 const order: Platform[] = ['desktop', 'mobile', 'web'];
+const published = publishedJson as Record<string, { published: boolean; platform?: Platform }>;
+
+/** В каталоге тексты всех приложений; на сайте — только те, у кого в репозитории есть топик apps. */
+const visible = apps.filter((a) => published[a.repo]?.published !== false);
+const platformOf = (a: (typeof apps)[number]): Platform => published[a.repo]?.platform ?? a.platform;
+
 const groups = order.map((key) => ({
   key,
   ...platforms[key],
-  items: apps.filter((a) => a.platform === key),
+  items: visible.filter((a) => platformOf(a) === key),
 }));
-const total = apps.length;
+const total = visible.length;
 const rel = releases as Record<string, { tag: string; publishedAt: string; url: string }>;
 ---
 <Base>

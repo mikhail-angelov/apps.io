@@ -1,0 +1,78 @@
+{
+  "vadic": {
+    "published": true,
+    "platform": "desktop"
+  },
+  "beseda": {
+    "published": true,
+    "platform": "desktop"
+  },
+  "sr": {
+    "published": true,
+    "platform": "desktop"
+  },
+  "om": {
+    "published": true,
+    "platform": "desktop"
+  },
+  "cw": {
+    "published": true,
+    "platform": "desktop"
+  },
+  "2FA": {
+    "published": true,
+    "platform": "mobile"
+  },
+  "2maps-and": {
+    "published": true,
+    "platform": "mobile"
+  },
+  "tunnel-light": {
+    "published": true,
+    "platform": "mobile"
+  },
+  "tune": {
+    "published": true,
+    "platform": "mobile"
+  },
+  "qr": {
+    "published": true,
+    "platform": "web"
+  },
+  "presentation-ai-agent": {
+    "published": true,
+    "platform": "web"
+  },
+  "badge-maker": {
+    "published": true,
+    "platform": "web"
+  },
+  "poll-maker": {
+    "published": true,
+    "platform": "web"
+  },
+  "codev": {
+    "published": true,
+    "platform": "web"
+  },
+  "bookAdvisor": {
+    "published": true,
+    "platform": "web"
+  },
+  "photo-doc": {
+    "published": true,
+    "platform": "web"
+  },
+  "excalidraw-agent": {
+    "published": true,
+    "platform": "web"
+  },
+  "playground": {
+    "published": true,
+    "platform": "web"
+  },
+  "easycad": {
+    "published": true,
+    "platform": "web"
+  }
+}
