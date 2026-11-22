@@ -1,0 +1,300 @@
+---
+import { apps, platforms } from '../data/catalog';
+import { ui as strings } from '../i18n';
+import AppRow from './AppRow.astro';
+import releases from '../data/releases.json';
+import publishedJson from '../data/published.json';
+
+export interface Props {
+  lang: 'en' | 'ru';
+}
+
+const { lang } = Astro.props;
+const ui = strings[lang];
+const published = publishedJson as Record<string, { published: boolean; platform?: 'desktop' | 'mobile' | 'web' }>;
+
+const visible = apps.filter((a) => published[a.repo]?.published !== false);
+const platformOf = (a: (typeof apps)[number]) => published[a.repo]?.platform ?? a.platform;
+
+const order = ['desktop', 'mobile', 'web'] as const;
+const groups = order.map((key) => ({
+  key,
+  label: ui.sections[key],
+  note: lang === 'en' ? platforms[key].noteEn : platforms[key].noteRu,
+  items: visible.filter((a) => platformOf(a) === key),
+}));
+
+const total = visible.length;
+const home = lang === 'en' ? '/' : '/ru/';
+const other = lang === 'en' ? '/ru/' : '/';
+const site = 'https://apps.bconf.com';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{ui.title}</title>
+    <meta name="description" content={ui.description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={site + home} />
+    <link rel="alternate" hreflang="en" href={site + '/'} />
+    <link rel="alternate" hreflang="ru" href={site + '/ru/'} />
+    <link rel="alternate" hreflang="x-default" href={site + '/'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={ui.title} />
+    <meta property="og:description" content={ui.description} />
+    <meta property="og:url" content={site + home} />
+    <meta name="color-scheme" content="dark" />
+    <style is:global>
+      :root {
+        --bg: #0d1012;
+        --fg: #e7e7e2;
+        --muted: #a2a5a3;
+        --dim: #7b807e;
+        --line: #23282b;
+        --line-strong: #343a3e;
+        --hover: #16191c;
+        --code-bg: #121517;
+        --accent: #c9b78c;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { -webkit-text-size-adjust: 100%; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a { color: inherit; }
+
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(13, 16, 18, 0.86);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-in {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 52px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .brand b { font-weight: 600; }
+      .brand span { color: var(--dim); }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        margin-left: auto;
+      }
+
+      .tab {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12.5px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tab:hover { color: var(--fg); background: var(--hover); }
+
+      .tab[aria-selected='true'] {
+        color: var(--fg);
+        border-color: var(--line-strong);
+        background: var(--hover);
+      }
+
+      .tab .n { color: var(--dim); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+      .lang {
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 4px 9px;
+        white-space: nowrap;
+      }
+
+      .lang:hover { color: var(--fg); border-color: var(--line-strong); }
+
+      .hero { padding: 30px 0 8px; }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(23px, 2.6vw, 30px);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+        max-width: 22ch;
+      }
+
+      .hero p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        max-width: 62ch;
+      }
+
+      .group { padding-top: 18px; }
+
+      .group-head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .group-head h2 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+
+      .group-head p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--dim);
+      }
+
+      .group[hidden] { display: none; }
+
+      footer {
+        margin-top: 28px;
+        border-top: 1px solid var(--line);
+        padding: 18px 0 40px;
+        font-size: 12px;
+        color: var(--dim);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        justify-content: space-between;
+      }
+
+      footer a { color: var(--muted); text-decoration: none; }
+      footer a:hover { color: var(--fg); }
+
+      @media (max-width: 720px) {
+        .topbar-in { height: auto; padding: 8px 0; flex-wrap: wrap; gap: 8px 12px; }
+        .tabs { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
+        .hero { padding-top: 20px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href={home}><b>mikhail angelov</b><span>/ apps</span></a>
+
+        <nav class="tabs" role="tablist" aria-label={lang === 'en' ? 'Sections' : 'Разделы'}>
+          {groups.map((g, i) => (
+            <button
+              class="tab"
+              role="tab"
+              data-tab={g.key}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`group-${g.key}`}
+            >
+              {g.label}<span class="n">{g.items.length}</span>
+            </button>
+          ))}
+        </nav>
+
+        <a class="lang" href={other} title={ui.switchLangTitle} hreflang={lang === 'en' ? 'ru' : 'en'}>{ui.switchLang}</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>{ui.heroTitle}</h1>
+        <p>{ui.heroLead}</p>
+      </section>
+
+      {groups.map((g, i) => (
+        <section class="group" id={`group-${g.key}`} data-platform={g.key} hidden={i !== 0}>
+          <div class="group-head">
+            <h2>{g.label}</h2>
+            <p>{g.note}</p>
+          </div>
+          {g.items.map((app) => (
+            <AppRow app={app} lang={lang} ui={ui} release={(releases as any)[app.repo]} />
+          ))}
+        </section>
+      ))}
+
+      <footer>
+        <span>{ui.footerNote}</span>
+        <a href="https://github.com/mikhail-angelov/apps.io" target="_blank" rel="noopener">{ui.footerRepo} ↗</a>
+      </footer>
+    </main>
+
+    <script>
+      const tabs = [...document.querySelectorAll('.tab')] as HTMLElement[];
+      const groups = [...document.querySelectorAll('.group')] as HTMLElement[];
+
+      function select(tab: string) {
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
+        groups.forEach((g) => (g.hidden = g.dataset.platform !== tab));
+        history.replaceState(null, '', `#${tab}`);
+      }
+
+      tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab!)));
+
+      const initial = location.hash.replace('#', '');
+      if (['desktop', 'mobile', 'web'].includes(initial)) select(initial);
+
+      document.querySelectorAll('.copy').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = (btn as HTMLElement).dataset.copy || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = '✓';
+            setTimeout(() => (btn.textContent = prev), 1200);
+          } catch {
+            /* clipboard недоступен — команда и так видна */
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

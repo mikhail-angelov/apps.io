@@ -1,0 +1,223 @@
+---
+import type { AppEntry } from '../data/catalog';
+
+export interface Props {
+  app: AppEntry;
+  lang: 'en' | 'ru';
+  ui: any;
+  release?: { tag: string; publishedAt: string; url: string };
+}
+
+const { app, lang, ui, release } = Astro.props;
+const text = app[lang];
+const repoUrl = `https://github.com/mikhail-angelov/${app.repo}`;
+const releasesUrl = `${repoUrl}/releases/latest`;
+const primaryUrl = app.url ?? releasesUrl;
+const shotHref = app.url ?? releasesUrl;
+const initials = app.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
+---
+
+<article class="row" data-platform={app.platform}>
+  <a class="thumb" href={shotHref} target="_blank" rel="noopener" aria-label={app.name}>
+    {
+      app.shot ? (
+        <img src={app.shot} alt={`${app.name} — ${text.tagline}`} loading="lazy" decoding="async" />
+      ) : (
+        <span class="monogram">{initials}</span>
+      )
+    }
+  </a>
+
+  <div class="body">
+    <div class="head">
+      <h3>{app.name}</h3>
+      {release && <span class="ver" title={release.publishedAt}>{release.tag}</span>}
+    </div>
+
+    <p class="tagline">{text.tagline}</p>
+    <p class="desc">{text.description}</p>
+
+    <div class="actions">
+      {app.url && (
+        <a class="btn primary" href={app.url} target="_blank" rel="noopener">
+          {ui.open} <span class="arr">↗</span>
+        </a>
+      )}
+
+      {app.install && (
+        <span class="cmd">
+          <code>{app.install}</code>
+          <button class="copy" type="button" data-copy={app.install} aria-label={ui.copy}>{ui.copy}</button>
+        </span>
+      )}
+
+      {!app.url && app.platform === 'mobile' && (
+        <a class="btn primary" href={releasesUrl} target="_blank" rel="noopener">{ui.apk}</a>
+      )}
+
+      {!app.install && !app.url && app.platform !== 'mobile' && (
+        <a class="btn" href={releasesUrl} target="_blank" rel="noopener">{ui.releases}</a>
+      )}
+
+      {app.install && <a class="btn ghost" href={releasesUrl} target="_blank" rel="noopener">{ui.releases}</a>}
+      <a class="btn ghost" href={repoUrl} target="_blank" rel="noopener">{ui.code}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 264px 1fr;
+    gap: 22px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+
+  .thumb {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(160deg, #171b1e, #101315);
+    text-decoration: none;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  .thumb:hover img { transform: scale(1.02); }
+
+  .monogram {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .ver {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
+  .tagline {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--fg);
+  }
+
+  .desc {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--fg);
+    text-decoration: none;
+    background: transparent;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .btn:hover { border-color: var(--line-strong); background: var(--hover); }
+
+  .btn.primary {
+    background: var(--fg);
+    color: #0d1012;
+    border-color: var(--fg);
+    font-weight: 600;
+  }
+
+  .btn.primary:hover { background: #e8e8e4; }
+
+  .btn.ghost { color: var(--muted); }
+  .arr { font-size: 11px; }
+
+  .cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 4px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--code-bg);
+    max-width: 100%;
+  }
+
+  .cmd code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .copy {
+    height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--dim);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .copy:hover { color: var(--fg); border-color: var(--line-strong); }
+
+  @media (max-width: 720px) {
+    .row { grid-template-columns: 1fr; gap: 12px; padding: 18px 0; }
+    .thumb { aspect-ratio: 16 / 9; }
+    .desc { max-width: none; }
+  }
+</style>
