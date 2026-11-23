@@ -6,7 +6,6 @@ export const ui = {
     description:
       'Desktop, Android and web apps: what each one does, how to open it and where to install it from.',
     brand: 'mikhail angelov',
-    brandSub: 'apps',
     heroTitle: 'Small apps, each solving one problem',
     heroLead:
       'What I build and use myself: desktop tools, Android apps and web services. Open source, no telemetry, data stays with you.',
@@ -14,11 +13,13 @@ export const ui = {
     open: 'Open',
     install: 'Install',
     copy: 'Copy',
-    copied: 'Copied',
     code: 'Code',
     releases: 'Releases',
     apk: 'Download APK',
-    latest: 'latest',
+    details: 'Details',
+    back: 'All apps',
+    about: 'About',
+    tech: 'Built with',
     footerNote:
       'Release badges are refreshed by a GitHub Action every day. Published apps are the ones with the apps topic in their repository.',
     footerRepo: 'Source of this site',
@@ -30,7 +31,6 @@ export const ui = {
     description:
       'Десктоп, Android и веб: что делает каждое приложение, как его открыть и откуда поставить.',
     brand: 'михаил ангелов',
-    brandSub: 'приложения',
     heroTitle: 'Маленькие приложения, каждое решает одну задачу',
     heroLead:
       'То, что я делаю и чем пользуюсь сам: инструменты для macOS, приложения для Android и веб-сервисы. Открытый код, без телеметрии, данные остаются у вас.',
@@ -38,11 +38,13 @@ export const ui = {
     open: 'Открыть',
     install: 'Установить',
     copy: 'Копировать',
-    copied: 'Скопировано',
     code: 'Код',
     releases: 'Релизы',
     apk: 'Скачать APK',
-    latest: 'последний',
+    details: 'Подробнее',
+    back: 'Все приложения',
+    about: 'О приложении',
+    tech: 'Сделано на',
     footerNote:
       'Бейджи релизов обновляет GitHub Action раз в сутки. На сайте показываются приложения, у репозитория которых есть топик apps.',
     footerRepo: 'Исходники сайта',

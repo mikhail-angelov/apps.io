@@ -28,6 +28,7 @@ const total = visible.length;
 const home = lang === 'en' ? '/' : '/ru/';
 const other = lang === 'en' ? '/ru/' : '/';
 const site = 'https://apps.bconf.com';
+const detailHref = (slug: string) => (lang === 'en' ? `/app/${slug}/` : `/ru/app/${slug}/`);
 ---
 
 <!doctype html>
@@ -49,20 +50,22 @@ const site = 'https://apps.bconf.com';
     <meta name="color-scheme" content="dark" />
     <style is:global>
       :root {
-        --bg: #0d1012;
-        --fg: #e7e7e2;
-        --muted: #a2a5a3;
+        --bg: #0b0e10;
+        --bg-soft: #0f1315;
+        --fg: #e9e9e4;
+        --muted: #a4a8a5;
         --dim: #7b807e;
-        --line: #23282b;
-        --line-strong: #343a3e;
-        --hover: #16191c;
-        --code-bg: #121517;
+        --line: #22272a;
+        --line-strong: #363c40;
+        --hover: #15191c;
+        --code-bg: #101416;
         --accent: #c9b78c;
+        --accent-soft: rgba(201, 183, 140, 0.14);
       }
 
       * { box-sizing: border-box; }
 
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
       body {
         margin: 0;
@@ -72,6 +75,27 @@ const site = 'https://apps.bconf.com';
         font-size: 15px;
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      /* мягкое свечение под шапкой — медленно дышит, не мешает читать */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -30vh 0 auto;
+        height: 70vh;
+        background:
+          radial-gradient(46% 60% at 22% 18%, rgba(201, 183, 140, 0.1), transparent 62%),
+          radial-gradient(40% 55% at 82% 6%, rgba(102, 143, 160, 0.1), transparent 60%);
+        filter: blur(8px);
+        pointer-events: none;
+        z-index: 0;
+        animation: drift 26s ease-in-out infinite alternate;
+      }
+
+      @keyframes drift {
+        from { transform: translate3d(-2%, -1%, 0) scale(1); }
+        to { transform: translate3d(2%, 2%, 0) scale(1.06); }
       }
 
       a { color: inherit; }
@@ -80,15 +104,24 @@ const site = 'https://apps.bconf.com';
         max-width: 1040px;
         margin: 0 auto;
         padding: 0 20px;
+        position: relative;
+        z-index: 1;
       }
 
       .topbar {
         position: sticky;
         top: 0;
         z-index: 20;
-        background: rgba(13, 16, 18, 0.86);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--line);
+        background: rgba(11, 14, 16, 0.78);
+        backdrop-filter: blur(14px) saturate(1.2);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+      }
+
+      .topbar.scrolled {
+        border-bottom-color: var(--line);
+        box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.9);
+        background: rgba(10, 13, 15, 0.92);
       }
 
       .topbar-in {
@@ -115,6 +148,7 @@ const site = 'https://apps.bconf.com';
         display: flex;
         gap: 4px;
         margin-left: auto;
+        position: relative;
       }
 
       .tab {
@@ -128,6 +162,7 @@ const site = 'https://apps.bconf.com';
         border-radius: 7px;
         cursor: pointer;
         white-space: nowrap;
+        transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
       }
 
       .tab:hover { color: var(--fg); background: var(--hover); }
@@ -148,19 +183,31 @@ const site = 'https://apps.bconf.com';
         border-radius: 7px;
         padding: 4px 9px;
         white-space: nowrap;
+        transition: color 0.18s ease, border-color 0.18s ease;
       }
 
       .lang:hover { color: var(--fg); border-color: var(--line-strong); }
 
-      .hero { padding: 30px 0 8px; }
+      .hero { padding: 34px 0 10px; }
 
       .hero h1 {
         margin: 0;
-        font-size: clamp(23px, 2.6vw, 30px);
-        line-height: 1.2;
-        letter-spacing: -0.02em;
+        font-size: clamp(23px, 2.8vw, 32px);
+        line-height: 1.18;
+        letter-spacing: -0.025em;
         font-weight: 600;
-        max-width: 22ch;
+        max-width: 24ch;
+        background: linear-gradient(96deg, #f4f4ef 20%, #cfc7b4 58%, #f4f4ef 92%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: sheen 14s ease-in-out infinite alternate;
+      }
+
+      @keyframes sheen {
+        from { background-position: 0% 50%; }
+        to { background-position: 100% 50%; }
       }
 
       .hero p {
@@ -197,6 +244,13 @@ const site = 'https://apps.bconf.com';
 
       .group[hidden] { display: none; }
 
+      .group.swap { animation: fade-up 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+      @keyframes fade-up {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+
       footer {
         margin-top: 28px;
         border-top: 1px solid var(--line);
@@ -212,16 +266,33 @@ const site = 'https://apps.bconf.com';
       footer a { color: var(--muted); text-decoration: none; }
       footer a:hover { color: var(--fg); }
 
+      /* появление строк при прокрутке — только если пользователь не просил меньше движения */
+      @media (prefers-reduced-motion: no-preference) {
+        .row {
+          opacity: 0;
+          transform: translateY(10px);
+          transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+          transition-delay: var(--d, 0ms);
+        }
+
+        .row.in { opacity: 1; transform: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body::before, .hero h1 { animation: none; }
+        .group.swap { animation: none; }
+      }
+
       @media (max-width: 720px) {
         .topbar-in { height: auto; padding: 8px 0; flex-wrap: wrap; gap: 8px 12px; }
         .tabs { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
-        .hero { padding-top: 20px; }
+        .hero { padding-top: 22px; }
       }
     </style>
   </head>
 
   <body>
-    <header class="topbar">
+    <header class="topbar" id="topbar">
       <div class="wrap topbar-in">
         <a class="brand" href={home}><b>mikhail angelov</b><span>/ apps</span></a>
 
@@ -255,8 +326,15 @@ const site = 'https://apps.bconf.com';
             <h2>{g.label}</h2>
             <p>{g.note}</p>
           </div>
-          {g.items.map((app) => (
-            <AppRow app={app} lang={lang} ui={ui} release={(releases as any)[app.repo]} />
+          {g.items.map((app, idx) => (
+            <AppRow
+              app={app}
+              lang={lang}
+              ui={ui}
+              href={detailHref(app.slug)}
+              release={(releases as any)[app.repo]}
+              style={`--d:${Math.min(idx, 8) * 40}ms`}
+            />
           ))}
         </section>
       ))}
@@ -270,17 +348,50 @@ const site = 'https://apps.bconf.com';
     <script>
       const tabs = [...document.querySelectorAll('.tab')] as HTMLElement[];
       const groups = [...document.querySelectorAll('.group')] as HTMLElement[];
+      const topbar = document.getElementById('topbar')!;
 
       function select(tab: string) {
         tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
-        groups.forEach((g) => (g.hidden = g.dataset.platform !== tab));
+        groups.forEach((g) => {
+          const on = g.dataset.platform === tab;
+          g.hidden = !on;
+          g.classList.toggle('swap', on);
+        });
         history.replaceState(null, '', `#${tab}`);
+        reveal();
       }
 
       tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab!)));
 
       const initial = location.hash.replace('#', '');
       if (['desktop', 'mobile', 'web'].includes(initial)) select(initial);
+
+      // подсветка нижней границы шапки при прокрутке
+      const onScroll = () => topbar.classList.toggle('scrolled', window.scrollY > 6);
+      onScroll();
+      addEventListener('scroll', onScroll, { passive: true });
+
+      // появление строк
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              (e.target as HTMLElement).classList.add('in');
+              observer.unobserve(e.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+      );
+
+      function reveal() {
+        document.querySelectorAll('.group:not([hidden]) .row').forEach((row) => {
+          if (row.getBoundingClientRect().top < innerHeight * 1.1) row.classList.add('in');
+          else observer.observe(row);
+        });
+      }
+
+      reveal();
 
       document.querySelectorAll('.copy').forEach((btn) => {
         btn.addEventListener('click', async () => {

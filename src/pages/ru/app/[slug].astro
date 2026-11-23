@@ -1,0 +1,20 @@
+---
+import AppDetail from '../../../components/AppDetail.astro';
+import { apps } from '../../../data/catalog';
+import publishedJson from '../../../data/published.json';
+import releases from '../../../data/releases.json';
+
+export function getStaticPaths() {
+  const published = publishedJson as Record<string, { published: boolean }>;
+  return apps
+    .filter((a) => published[a.repo]?.published !== false)
+    .map((app) => ({
+      params: { slug: app.slug },
+      props: { app, release: (releases as any)[app.repo] },
+    }));
+}
+
+const { app, release } = Astro.props;
+---
+
+<AppDetail app={app} lang="ru" release={release} />
