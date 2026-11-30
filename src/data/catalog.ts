@@ -68,6 +68,25 @@ export const apps: AppEntry[] = [
     },
   },
   {
+    slug: 'torro',
+    name: 'Torro',
+    platform: 'desktop',
+    repo: 'torro',
+    install: `brew install --cask ${tap}/torro`,
+    shot: '/shots/torro.png',
+    tech: ['macOS', 'Linux', 'Go'],
+    en: {
+      tagline: 'BitTorrent in your terminal',
+      description:
+        'Download and seed from .torrent files and magnet links. Torro resumes transfers after a restart and opens .torrent files from Finder on macOS.',
+    },
+    ru: {
+      tagline: 'BitTorrent прямо в терминале',
+      description:
+        'Скачивает и раздаёт файлы по magnet-ссылкам и файлам .torrent. После перезапуска Torro продолжает загрузки, а на macOS открывает .torrent из Finder.',
+    },
+  },
+  {
     slug: 'beseda',
     name: 'Beseda',
     platform: 'desktop',
